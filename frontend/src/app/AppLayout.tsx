@@ -22,7 +22,33 @@ export default function AppLayout() {
     `block border-b border-ink px-4 py-3 text-sm font-semibold ${
       isActive ? 'bg-brand text-white' : 'text-ink'
     }`
-
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="square"
+      aria-hidden="true"
+    >
+      {open ? (
+        <>
+          <line x1="5" y1="5" x2="19" y2="19" />
+          <line x1="19" y1="5" x2="5" y2="19" />
+        </>
+      ) : (
+        <>
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </>
+      )}
+    </svg>
+  )
+}
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 flex items-stretch justify-between border-b-2 border-ink bg-brand text-white">
@@ -76,12 +102,15 @@ export default function AppLayout() {
                   {n.label}
                 </NavLink>
               ))}
-              <button
-                onClick={signOut}
-                className="block w-full border-b border-ink px-4 py-3 text-left text-sm font-semibold active:bg-brand active:text-white"
-              >
-                Sign out
-              </button>
+              
+                <button
+  onClick={() => setOpen(!open)}
+  aria-expanded={open}
+  aria-label={open ? 'Close menu' : 'Open menu'}
+  className="flex w-14 items-center justify-center border-r-2 border-white active:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+>
+  <MenuIcon open={open} />
+</button>
             </nav>
           </aside>
         </>
