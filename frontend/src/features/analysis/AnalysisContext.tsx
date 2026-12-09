@@ -7,6 +7,7 @@ interface AnalysisState {
   latestCompleted: AnalysisRun | null
   targets: Target[]
   startRun: (criteria: Criterion[], simulateFailure: boolean) => void
+    targetsByRun: Record<string, Target[]>
 }
 
 const Ctx = createContext<AnalysisState | null>(null)
@@ -52,7 +53,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   const targets = latestCompleted ? targetsByRun[latestCompleted.id] ?? [] : []
 
   return (
-    <Ctx.Provider value={{ runs, latestCompleted, targets, startRun }}>{children}</Ctx.Provider>
+<Ctx.Provider value={{ runs, latestCompleted, targets, targetsByRun, startRun }}></Ctx.Provider>
   )
 }
 
