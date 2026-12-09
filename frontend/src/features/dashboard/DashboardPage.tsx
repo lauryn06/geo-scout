@@ -1,18 +1,18 @@
 import PageHeader from '../../components/PageHeader'
+import { useAnalysis } from '../analysis/AnalysisContext'
 
 // MOCK DATA: replace with API calls
-const stats = [
-  { label: 'Projects', value: 1 },
-  { label: 'Datasets validated', value: 0 },
-  { label: 'Processing jobs', value: 0 },
-  { label: 'Analysis runs', value: 0 },
-]
-
-const recent = [
-  { title: 'Kangankunde core', commodity: 'REE', status: 'Setup' },
-]
+const recent = [{ title: 'Kangankunde core', commodity: 'Provisional', status: 'Setup' }]
 
 export default function DashboardPage() {
+  const { runs } = useAnalysis()
+  const stats = [
+    { label: 'Projects', value: 1 },
+    { label: 'Datasets validated', value: 0 },
+    { label: 'Processing jobs', value: 0 },
+    { label: 'Analysis runs', value: runs.length },
+  ]
+
   return (
     <>
       <PageHeader title="Dashboard" />
