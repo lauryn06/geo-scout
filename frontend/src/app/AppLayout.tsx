@@ -3,25 +3,6 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/useAuth'
 import { navItems } from './navItems'
 
-export default function AppLayout() {
-  const [open, setOpen] = useState(false)
-  const { logout } = useAuth()
-  const navigate = useNavigate()
-
-  const signOut = () => {
-    logout()
-    navigate('/login')
-  }
-
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `block px-4 py-3 text-sm font-semibold ${
-      isActive ? 'bg-white text-brand' : 'text-white'
-    }`
-
-  const drawerLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `block border-b border-ink px-4 py-3 text-sm font-semibold ${
-      isActive ? 'bg-brand text-white' : 'text-ink'
-    }`
 function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg
@@ -49,6 +30,27 @@ function MenuIcon({ open }: { open: boolean }) {
     </svg>
   )
 }
+
+export default function AppLayout() {
+  const [open, setOpen] = useState(false)
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  const signOut = () => {
+    logout()
+    navigate('/login')
+  }
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `block px-4 py-3 text-sm font-semibold ${
+      isActive ? 'bg-white text-brand' : 'text-white'
+    }`
+
+  const drawerLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `block border-b border-ink px-4 py-3 text-sm font-semibold ${
+      isActive ? 'bg-brand text-white' : 'text-ink'
+    }`
+
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 flex items-stretch justify-between border-b-2 border-ink bg-brand text-white">
@@ -56,10 +58,10 @@ function MenuIcon({ open }: { open: boolean }) {
           <button
             onClick={() => setOpen(!open)}
             aria-expanded={open}
-            aria-label="Toggle menu"
-            className="border-r-2 border-white px-4 text-sm font-bold active:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="flex w-14 items-center justify-center border-r-2 border-white active:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
           >
-            {open ? 'Close' : 'Menu'}
+            <MenuIcon open={open} />
           </button>
           <span className="flex items-center px-4 font-bold tracking-wide">GEO-SCOUT</span>
         </div>
@@ -102,15 +104,12 @@ function MenuIcon({ open }: { open: boolean }) {
                   {n.label}
                 </NavLink>
               ))}
-              
-                <button
-  onClick={() => setOpen(!open)}
-  aria-expanded={open}
-  aria-label={open ? 'Close menu' : 'Open menu'}
-  className="flex w-14 items-center justify-center border-r-2 border-white active:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
->
-  <MenuIcon open={open} />
-</button>
+              <button
+                onClick={signOut}
+                className="block w-full border-b border-ink px-4 py-3 text-left text-sm font-semibold active:bg-brand active:text-white"
+              >
+                Sign out
+              </button>
             </nav>
           </aside>
         </>

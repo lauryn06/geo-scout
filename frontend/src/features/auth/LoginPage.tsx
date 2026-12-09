@@ -66,7 +66,7 @@ export default function LoginPage() {
           {loading ? 'Signing in…' : 'Sign in'}
         </button>
 
-        <p className="mt-4 text-xs">PROVISIONAL: mock sign-in (any email + 6+ character password).</p>
+        <p className="mt-4 text-xs"><strong>PROVISIONAL:</strong> mock sign-in (any email + 6+ character password).</p>
       </form>
     </div>
   )
