@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Test square", "note": "TEST ONLY - not real data" },
+      "geometry": { "type": "Polygon", "coordinates": [[[34.0,-13.0],[34.2,-13.0],[34.2,-13.2],[34.0,-13.2],[34.0,-13.0]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Test point", "note": "TEST ONLY - not real data" },
+      "geometry": { "type": "Point", "coordinates": [34.4, -13.1] }
+    }
+  ]
+}
