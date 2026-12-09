@@ -44,7 +44,7 @@ export default function MapView({ layers, focus, onIdentify }: Props) {
   const identifyRef = useRef(onIdentify)
   const [ready, setReady] = useState(false)
   const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null)
-  const [basemapError, setBasemapError] = useState(false)
+  const [mapError, setMapError] = useState('')
 
   useEffect(() => {
     layersRef.current = layers
@@ -54,6 +54,8 @@ export default function MapView({ layers, focus, onIdentify }: Props) {
   // Create the map once
   useEffect(() => {
     if (!box.current) return
+    let cancelled = false
+
     const map = new maplibregl.Map({
       container: box.current,
       style: STYLE,
@@ -62,9 +64,16 @@ export default function MapView({ layers, focus, onIdentify }: Props) {
     })
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     map.addControl(new maplibregl.ScaleControl(), 'bottom-right')
-    map.on('load', () => setReady(true))
+
+    map.on('load', () => {
+      if (!cancelled) setReady(true)
+    })
     map.on('mousemove', (e) => setCoords({ lng: e.lngLat.lng, lat: e.lngLat.lat }))
-    map.on('error', () => setBasemapError(true))
+    map.on('error', (e) => {
+      if (cancelled) return
+      console.error('MapLibre error:', e.error)
+      setMapError(e.error?.message ?? 'Unknown map error')
+    })
 
     map.on('click', (e) => {
       const ids = (map.getStyle().layers ?? [])
@@ -92,6 +101,7 @@ export default function MapView({ layers, focus, onIdentify }: Props) {
     mapRef.current = map
     const addedSet = added.current
     return () => {
+      cancelled = true
       map.remove()
       mapRef.current = null
       addedSet.clear()
@@ -104,34 +114,39 @@ export default function MapView({ layers, focus, onIdentify }: Props) {
     const map = mapRef.current
     if (!map || !ready) return
 
-    const wanted = new Set(layers.map((l) => l.id))
-    for (const id of [...added.current]) {
-      if (wanted.has(id)) continue
-      for (const p of ['fill', 'line', 'circle']) {
-        if (map.getLayer(`${p}-${id}`)) map.removeLayer(`${p}-${id}`)
+    try {
+      const wanted = new Set(layers.map((l) => l.id))
+      for (const id of [...added.current]) {
+        if (wanted.has(id)) continue
+        for (const p of ['fill', 'line', 'circle']) {
+          if (map.getLayer(`${p}-${id}`)) map.removeLayer(`${p}-${id}`)
+        }
+        if (map.getSource(`src-${id}`)) map.removeSource(`src-${id}`)
+        added.current.delete(id)
       }
-      if (map.getSource(`src-${id}`)) map.removeSource(`src-${id}`)
-      added.current.delete(id)
-    }
 
-    for (const l of layers) {
-      const src = `src-${l.id}`
-      if (!added.current.has(l.id)) {
-        map.addSource(src, { type: 'geojson', data: l.data })
-        map.addLayer({ id: `fill-${l.id}`, type: 'fill', source: src, filter: POLYGON,
-          paint: { 'fill-color': l.color } })
-        map.addLayer({ id: `line-${l.id}`, type: 'line', source: src, filter: LINEISH,
-          paint: { 'line-color': l.color, 'line-width': 2 } })
-        map.addLayer({ id: `circle-${l.id}`, type: 'circle', source: src, filter: POINT,
-          paint: { 'circle-color': l.color, 'circle-radius': 5, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 } })
-        added.current.add(l.id)
+      for (const l of layers) {
+        const src = `src-${l.id}`
+        if (!added.current.has(l.id)) {
+          map.addSource(src, { type: 'geojson', data: l.data })
+          map.addLayer({ id: `fill-${l.id}`, type: 'fill', source: src, filter: POLYGON,
+            paint: { 'fill-color': l.color } })
+          map.addLayer({ id: `line-${l.id}`, type: 'line', source: src, filter: LINEISH,
+            paint: { 'line-color': l.color, 'line-width': 2 } })
+          map.addLayer({ id: `circle-${l.id}`, type: 'circle', source: src, filter: POINT,
+            paint: { 'circle-color': l.color, 'circle-radius': 5, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 } })
+          added.current.add(l.id)
+        }
+        const vis = l.visible ? 'visible' : 'none'
+        for (const p of ['fill', 'line', 'circle']) map.setLayoutProperty(`${p}-${l.id}`, 'visibility', vis)
+        map.setPaintProperty(`fill-${l.id}`, 'fill-opacity', l.opacity * 0.4)
+        map.setPaintProperty(`line-${l.id}`, 'line-opacity', l.opacity)
+        map.setPaintProperty(`circle-${l.id}`, 'circle-opacity', l.opacity)
+        map.setPaintProperty(`circle-${l.id}`, 'circle-stroke-opacity', l.opacity)
       }
-      const vis = l.visible ? 'visible' : 'none'
-      for (const p of ['fill', 'line', 'circle']) map.setLayoutProperty(`${p}-${l.id}`, 'visibility', vis)
-      map.setPaintProperty(`fill-${l.id}`, 'fill-opacity', l.opacity * 0.4)
-      map.setPaintProperty(`line-${l.id}`, 'line-opacity', l.opacity)
-      map.setPaintProperty(`circle-${l.id}`, 'circle-opacity', l.opacity)
-      map.setPaintProperty(`circle-${l.id}`, 'circle-stroke-opacity', l.opacity)
+    } catch (err) {
+      console.error('Layer sync failed:', err)
+      setMapError(err instanceof Error ? err.message : 'Layer sync failed')
     }
   }, [layers, ready])
 
@@ -154,9 +169,9 @@ export default function MapView({ layers, focus, onIdentify }: Props) {
           : 'Move the cursor over the map'}
       </div>
 
-      {basemapError && (
-        <div role="alert" className="absolute left-3 top-12 z-10 border-2 border-ink bg-white px-2 py-1 text-xs font-bold">
-          Basemap tiles could not load. Check your connection.
+      {mapError && (
+        <div role="alert" className="absolute left-3 top-12 z-10 max-w-sm border-2 border-ink bg-white px-2 py-1 text-xs font-bold">
+          Map error: {mapError}
         </div>
       )}
 
