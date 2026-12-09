@@ -53,7 +53,9 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   const targets = latestCompleted ? targetsByRun[latestCompleted.id] ?? [] : []
 
   return (
-<Ctx.Provider value={{ runs, latestCompleted, targets, targetsByRun, startRun }}></Ctx.Provider>
+    <Ctx.Provider value={{ runs, latestCompleted, targets, targetsByRun, startRun }}>
+      {children}
+    </Ctx.Provider>
   )
 }
 
