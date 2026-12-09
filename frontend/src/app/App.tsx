@@ -11,13 +11,14 @@ import TargetsPage from '../features/targets/TargetsPage'
 import AppLayout from './AppLayout'
 import PageHeader from '../components/PageHeader'
 import { navItems } from './navItems'
+import ReportsPage from '../features/reports/ReportsPage'
 
 function Protected() {
   const { user } = useAuth()
   return user ? <AppLayout /> : <Navigate to="/login" replace />
 }
 
-const built = ['/', '/projects', '/datasets', '/map', '/analysis', '/targets']
+const built = ['/', '/projects', '/datasets', '/map', '/analysis', '/targets', '/reports']
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/analysis" element={<AnalysisPage />} />
         <Route path="/targets" element={<TargetsPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
         {navItems
           .filter((n) => !built.includes(n.to))
           .map((n) => (
