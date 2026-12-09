@@ -6,6 +6,8 @@ import ProjectsPage from '../features/projects/ProjectsPage'
 import ProjectOverviewPage from '../features/projects/ProjectOverviewPage'
 import DatasetsPage from '../features/datasets/DatasetsPage'
 import MapPage from '../features/map/MapPage'
+import AnalysisPage from '../features/analysis/AnalysisPage'
+import TargetsPage from '../features/targets/TargetsPage'
 import AppLayout from './AppLayout'
 import PageHeader from '../components/PageHeader'
 import { navItems } from './navItems'
@@ -15,7 +17,7 @@ function Protected() {
   return user ? <AppLayout /> : <Navigate to="/login" replace />
 }
 
-const built = ['/', '/projects', '/datasets', '/map']
+const built = ['/', '/projects', '/datasets', '/map', '/analysis', '/targets']
 
 export default function App() {
   return (
@@ -27,6 +29,8 @@ export default function App() {
         <Route path="/projects/:id" element={<ProjectOverviewPage />} />
         <Route path="/datasets" element={<DatasetsPage />} />
         <Route path="/map" element={<MapPage />} />
+        <Route path="/analysis" element={<AnalysisPage />} />
+        <Route path="/targets" element={<TargetsPage />} />
         {navItems
           .filter((n) => !built.includes(n.to))
           .map((n) => (
