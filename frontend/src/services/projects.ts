@@ -1,6 +1,7 @@
 import type { NewProject, Project } from '../types/project'
+import { api, ApiError, USE_MOCK } from './api'
 
-// MOCK FIXTURES (provisional): replace with real API calls once the contract is shared.
+// MOCK FIXTURES (provisional). Endpoint paths below are PROVISIONAL until the contract is shared.
 let projects: Project[] = [
   {
     id: 'kangankunde-core',
@@ -19,16 +20,26 @@ let projects: Project[] = [
 const delay = (ms = 500) => new Promise((r) => setTimeout(r, ms))
 
 export async function getProjects(): Promise<Project[]> {
+  if (!USE_MOCK) return api.get<Project[]>('/projects')
   await delay()
   return [...projects]
 }
 
 export async function getProject(id: string): Promise<Project | null> {
+  if (!USE_MOCK) {
+    try {
+      return await api.get<Project>(`/projects/${encodeURIComponent(id)}`)
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return null
+      throw e
+    }
+  }
   await delay()
   return projects.find((p) => p.id === id) ?? null
 }
 
 export async function createProject(input: NewProject): Promise<Project> {
+  if (!USE_MOCK) return api.post<Project>('/projects', input)
   await delay()
   const project: Project = {
     ...input,
