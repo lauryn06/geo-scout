@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-csp-worker?url'
 import type { MapLayer } from '../../types/layer'
 import type { BBox } from '../../utils/geojson'
 import MapLegend from '../../components/MapLegend'
