@@ -33,7 +33,7 @@ export default function MapPage() {
       }
       try {
         const result = parseGeoJSON(await file.text())
-        if (!result.ok) {
+        if ('error' in result) {
           found.push(`${file.name}: ${result.error}`)
           continue
         }

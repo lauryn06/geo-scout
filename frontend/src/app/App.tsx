@@ -4,15 +4,18 @@ import LoginPage from '../features/auth/LoginPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 import ProjectsPage from '../features/projects/ProjectsPage'
 import ProjectOverviewPage from '../features/projects/ProjectOverviewPage'
+import DatasetsPage from '../features/datasets/DatasetsPage'
+import MapPage from '../features/map/MapPage'
 import AppLayout from './AppLayout'
 import PageHeader from '../components/PageHeader'
 import { navItems } from './navItems'
-import DatasetsPage from '../features/datasets/DatasetsPage'
 
 function Protected() {
   const { user } = useAuth()
   return user ? <AppLayout /> : <Navigate to="/login" replace />
 }
+
+const built = ['/', '/projects', '/datasets', '/map']
 
 export default function App() {
   return (
@@ -23,14 +26,9 @@ export default function App() {
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:id" element={<ProjectOverviewPage />} />
         <Route path="/datasets" element={<DatasetsPage />} />
-{navItems
-  .filter((n) => !['/', '/projects', '/datasets'].includes(n.to))
-  .map((n) => (
-    <Route key={n.to} path={n.to}
-      element={<PageHeader title={n.label} note="Coming in a later week." />} />
-  ))}
+        <Route path="/map" element={<MapPage />} />
         {navItems
-          .filter((n) => n.to !== '/' && n.to !== '/projects')
+          .filter((n) => !built.includes(n.to))
           .map((n) => (
             <Route
               key={n.to}
