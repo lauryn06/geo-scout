@@ -1,0 +1,7 @@
+{
+  "cSpell.words": [
+    "Kangankunde", "basemap", "Basemap", "maplibre", "maplibregl",
+    "maxzoom", "LINEISH", "geojson", "tilized", "Geo-Scout"
+  ],
+  "css.lint.unknownAtRules": "ignore"
+}
