@@ -6,8 +6,8 @@ import { navItems } from './navItems'
 function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg
-      width="24"
-      height="24"
+      width="28"
+      height="28"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -42,28 +42,28 @@ export default function AppLayout() {
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `block px-4 py-3 text-sm font-semibold ${
+    `flex items-center px-4 text-sm font-semibold ${
       isActive ? 'bg-white text-brand' : 'text-white'
     }`
 
   const drawerLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `block border-b border-ink px-4 py-3 text-sm font-semibold ${
+    `block border-b border-ink px-5 py-4 text-base font-semibold ${
       isActive ? 'bg-brand text-white' : 'text-ink'
     }`
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 flex items-stretch justify-between border-b-2 border-ink bg-brand text-white">
+      <header className="sticky top-0 z-30 flex h-16 items-stretch justify-between border-b-2 border-ink bg-brand text-white">
         <div className="flex items-stretch">
           <button
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="flex w-14 items-center justify-center border-r-2 border-white active:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+            className="flex w-16 items-center justify-center border-r-2 border-white active:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
           >
             <MenuIcon open={open} />
           </button>
-          <span className="flex items-center px-4 font-bold tracking-wide">GEO-SCOUT</span>
+          <span className="flex items-center px-4 text-lg font-bold tracking-wide">GEO-SCOUT</span>
         </div>
 
         <nav className="hidden items-stretch md:flex" aria-label="Main">
@@ -74,7 +74,7 @@ export default function AppLayout() {
           ))}
           <button
             onClick={signOut}
-            className="border-l-2 border-white px-4 text-sm font-semibold active:bg-brand-dark"
+            className="flex items-center border-l-2 border-white px-4 text-sm font-semibold active:bg-brand-dark"
           >
             Sign out
           </button>
@@ -84,12 +84,12 @@ export default function AppLayout() {
       {open && (
         <>
           <div
-            className="fixed inset-0 top-[49px] z-10 bg-ink/40"
+            className="fixed inset-0 top-16 z-10 bg-ink/40"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
           <aside
-            className="fixed bottom-0 left-0 top-[49px] z-20 w-64 border-r-2 border-ink bg-white"
+            className="fixed bottom-0 left-0 top-16 z-20 w-72 max-w-[85vw] overflow-y-auto border-r-2 border-ink bg-white"
             aria-label="Menu"
           >
             <nav>
@@ -106,7 +106,7 @@ export default function AppLayout() {
               ))}
               <button
                 onClick={signOut}
-                className="block w-full border-b border-ink px-4 py-3 text-left text-sm font-semibold active:bg-brand active:text-white"
+                className="block w-full border-b border-ink px-5 py-4 text-left text-base font-semibold active:bg-brand active:text-white"
               >
                 Sign out
               </button>
